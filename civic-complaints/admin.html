@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-nav { background: #1e3a8a; }
+    .admin-nav .nav-brand { color: #93c5fd; }
+    .admin-nav .nav-links a { color: #93c5fd; }
+    .admin-nav .nav-links a:hover,
+    .admin-nav .nav-links a.active { background: rgba(255,255,255,0.1); color: #fff; }
+    .admin-badge {
+      background: #fbbf24;
+      color: #78350f;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.3rem;
+    }
+    .detail-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .detail-modal-overlay.open { display: flex; }
+    .detail-modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .detail-modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .detail-modal-body { padding: 1.5rem; }
+    .detail-row { margin-bottom: 1rem; }
+    .detail-row label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 0.25rem; }
+    .detail-row p { font-size: 0.9rem; }
+    .status-select {
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="admin-nav" style="background:#1e3a8a; border-bottom:1px solid rgba(255,255,255,0.1); padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100;">
+    <a href="index.html" style="font-size:1.1rem; font-weight:700; color:#93c5fd; text-decoration:none; display:flex; align-items:center; gap:0.5rem;">
+      <span>🏛️</span> CivicVoice <span class="admin-badge">ADMIN</span>
+    </a>
+    <div class="nav-links" style="display:flex; align-items:center; gap:0.5rem;">
+      <a href="admin.html" style="color:#93c5fd; text-decoration:none; font-size:0.875rem; padding:0.4rem 0.75rem; border-radius:8px; background:rgba(255,255,255,0.1);">Dashboard</a>
+      <a href="index.html" style="color:#93c5fd; text-decoration:none; font-size:0.875rem; padding:0.4rem 0.75rem; border-radius:8px;">Logout</a>
+    </div>
+    <div class="nav-avatar" style="background:#3b82f6;">AD</div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p>Manage and update all civic complaints</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" style="grid-template-columns: repeat(2,1fr);" id="statsGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+        <div class="search-bar" style="flex:1; min-width:200px; margin-bottom:0;">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search by title, location, user..." oninput="applyFilters()" id="searchInput" />
+        </div>
+        <select class="form-control" style="width:auto;" id="statusFilter" onchange="applyFilters()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="review">Under Review</option>
+          <option value="progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <select class="form-control" style="width:auto;" id="categoryFilter" onchange="applyFilters()">
+          <option value="">All Categories</option>
+          <option>Roads</option>
+          <option>Utilities</option>
+          <option>Sanitation</option>
+          <option>Environment</option>
+          <option>Parks</option>
+          <option>Noise</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap">
+        <table id="complaintsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Submitted By</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="detail-modal-overlay" id="detailModal">
+    <div class="detail-modal">
+      <div class="detail-modal-header">
+        <div>
+          <div style="font-weight:700; font-size:1rem;" id="modalTitle">Complaint Details</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);" id="modalId"></div>
+        </div>
+        <button onclick="closeModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <div class="detail-modal-body">
+        <div class="detail-row"><label>Description</label><p id="modalDesc"></p></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="detail-row"><label>Category</label><p id="modalCat"></p></div>
+          <div class="detail-row"><label>Priority</label><p id="modalPriority"></p></div>
+          <div class="detail-row"><label>Location</label><p id="modalLoc"></p></div>
+          <div class="detail-row"><label>Submitted By</label><p id="modalUser"></p></div>
+          <div class="detail-row"><label>Date</label><p id="modalDate"></p></div>
+          <div class="detail-row"><label>Current Status</label><p id="modalStatus"></p></div>
+        </div>
+        <div class="detail-row" style="margin-top:0.5rem;">
+          <label>Update Status</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <button class="btn btn-sm btn-outline" onclick="updateStatus('review')">Under Review</button>
+            <button class="btn btn-sm btn-warning" onclick="updateStatus('progress')">In Progress</button>
+            <button class="btn btn-sm btn-success" onclick="updateStatus('resolved')">Mark Resolved</button>
+            <button class="btn btn-sm btn-danger" onclick="updateStatus('rejected')">Reject</button>
+          </div>
+        </div>
+        <div class="detail-row">
+          <label>Admin Note</label>
+          <textarea class="form-control" id="adminNote" placeholder="Add an internal note or response to the citizen..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveNote()" style="margin-top:0.25rem;">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const complaints = [
+      { id:'CMP-001', title:'Pothole on Main Street',       category:'Roads',       location:'123 Main St',       user:'John Doe',    date:'Mar 20, 2026', status:'progress', priority:'High',   desc:'Large pothole causing vehicle damage near the intersection.' },
+      { id:'CMP-002', title:'Broken Street Light',          category:'Utilities',   location:'45 Oak Ave',        user:'Jane Smith',  date:'Mar 18, 2026', status:'resolved', priority:'Medium', desc:'Street light has been out for 2 weeks creating safety hazard.' },
+      { id:'CMP-003', title:'Garbage Not Collected',        category:'Sanitation',  location:'Elm Street Block 4',user:'Bob Johnson', date:'Mar 15, 2026', status:'pending',  priority:'Medium', desc:'Garbage collection missed for the third consecutive week.' },
+      { id:'CMP-004', title:'Illegal Dumping in Park',      category:'Environment', location:'Riverside Park',    user:'Alice Brown', date:'Mar 12, 2026', status:'review',   priority:'High',   desc:'Construction waste dumped illegally near the park entrance.' },
+      { id:'CMP-005', title:'Water Pipe Leakage',           category:'Utilities',   location:'78 Pine Road',      user:'Carlos M.',   date:'Mar 10, 2026', status:'resolved', priority:'Urgent', desc:'Water leaking from underground pipe, causing road damage.' },
+      { id:'CMP-006', title:'Overgrown Trees Blocking Signs',category:'Parks',      location:'Cedar Blvd',        user:'Sara Lee',    date:'Mar 8, 2026',  status:'pending',  priority:'Low',    desc:'Tree branches blocking traffic signs and street lights.' },
+      { id:'CMP-007', title:'Noise Complaint — Construction',category:'Noise',      location:'200 West Ave',      user:'Mike T.',     date:'Mar 5, 2026',  status:'pending',  priority:'Medium', desc:'Construction work happening past permitted hours.' },
+      { id:'CMP-008', title:'Damaged Sidewalk',             category:'Roads',       location:'55 Maple Dr',       user:'Nina P.',     date:'Mar 1, 2026',  status:'resolved', priority:'Low',    desc:'Cracked sidewalk posing trip hazard for pedestrians.' },
+    ];
+
+    const statusMap = {
+      pending:  { label:'Pending',      cls:'badge-pending'  },
+      review:   { label:'Under Review', cls:'badge-review'   },
+      progress: { label:'In Progress',  cls:'badge-progress' },
+      resolved: { label:'Resolved',     cls:'badge-resolved' },
+      rejected: { label:'Rejected',     cls:'badge-rejected' },
+    };
+
+    let activeId = null;
+
+    function renderStats() {
+      const counts = { total: complaints.length, pending: 0, progress: 0, resolved: 0 };
+      complaints.forEach(c => {
+        if (c.status === 'pending') counts.pending++;
+        if (c.status === 'progress') counts.progress++;
+        if (c.status === 'resolved') counts.resolved++;
+      });
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value">${counts.total}</div><div class="stat-label">Total Complaints</div></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value">${counts.pending}</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-icon">🔧</div><div class="stat-value">${counts.progress}</div><div class="stat-label">In Progress</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">${counts.resolved}</div><div class="stat-label">Resolved</div></div>`;
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const category = document.getElementById('categoryFilter').value;
+
+      const filtered = complaints.filter(c => {
+        const matchSearch = !search || c.title.toLowerCase().includes(search) ||
+          c.location.toLowerCase().includes(search) || c.user.toLowerCase().includes(search);
+        const matchStatus = !status || c.status === status;
+        const matchCat = !category || c.category === category;
+        return matchSearch && matchStatus && matchCat;
+      });
+      renderTable(filtered);
+    }
+
+    function renderTable(data) {
+      const body = document.getElementById('tableBody');
+      if (data.length === 0) {
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">No complaints found.</td></tr>`;
+        return;
+      }
+      body.innerHTML = data.map(c => {
+        const s = statusMap[c.status];
+        const priorityColor = { Low:'#64748b', Medium:'#d97706', High:'#dc2626', Urgent:'#7c3aed' }[c.priority] || '#64748b';
+        return `
+          <tr>
+            <td style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${c.id}</td>
+            <td style="max-width:180px;">
+              <div style="font-weight:500; font-size:0.875rem;">${c.title}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.1rem;">${c.desc.substring(0,50)}…</div>
+            </td>
+            <td><span style="font-size:0.8rem;">${c.category}</span></td>
+            <td style="font-size:0.8rem;">${c.location}</td>
+            <td style="font-size:0.8rem;">${c.user}</td>
+            <td style="font-size:0.8rem; white-space:nowrap;">${c.date}</td>
+            <td><span class="badge ${s.cls}">${s.label}</span></td>
+            <td>
+              <div class="td-actions">
+                <button class="btn btn-sm btn-outline" onclick="openModal('${c.id}')">View</button>
+                <button class="btn btn-sm btn-success" onclick="quickUpdate('${c.id}','resolved')">✓</button>
+                <button class="btn btn-sm btn-danger" onclick="quickUpdate('${c.id}','rejected')">✕</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openModal(id) {
+      const c = complaints.find(x => x.id === id);
+      if (!c) return;
+      activeId = id;
+      const s = statusMap[c.status];
+      document.getElementById('modalTitle').textContent = c.title;
+      document.getElementById('modalId').textContent = '#' + c.id;
+      document.getElementById('modalDesc').textContent = c.desc;
+      document.getElementById('modalCat').textContent = c.category;
+      document.getElementById('modalPriority').textContent = c.priority;
+      document.getElementById('modalLoc').textContent = c.location;
+      document.getElementById('modalUser').textContent = c.user;
+      document.getElementById('modalDate').textContent = c.date;
+      document.getElementById('modalStatus').innerHTML = `<span class="badge ${s.cls}">${s.label}</span>`;
+      document.getElementById('adminNote').value = '';
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+      activeId = null;
+    }
+
+    function updateStatus(newStatus) {
+      if (!activeId) return;
+      const c = complaints.find(x => x.id === activeId);
+      if (!c) return;
+      c.status = newStatus;
+      const s = statusMap[newStatus];
+      document.getElementById('modalStatus').innerHTML = `<span class="badge ${s.cls}">${s.label}</span>`;
+      renderStats();
+      applyFilters();
+      showToast(`Status updated to "${s.label}"`);
+    }
+
+    function quickUpdate(id, status) {
+      const c = complaints.find(x => x.id === id);
+      if (!c) return;
+      c.status = status;
+      renderStats();
+      applyFilters();
+      showToast(`${id} marked as ${statusMap[status].label}`);
+    }
+
+    function saveNote() {
+      const note = document.getElementById('adminNote').value.trim();
+      if (!note) return;
+      showToast('Note saved successfully');
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;color:#fff;padding:0.75rem 1.25rem;border-radius:8px;font-size:0.875rem;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,0.2);';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    // Close modal on overlay click
+    document.getElementById('detailModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    renderStats();
+    applyFilters();
+  </script>
+</body>
+</html>

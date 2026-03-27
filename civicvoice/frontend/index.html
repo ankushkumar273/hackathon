@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — Sign In</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 50%,#1d4ed8 100%)">
+
+  <!-- Background decoration -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-blue-500 rounded-full opacity-10 blur-3xl"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-500 rounded-full opacity-10 blur-3xl"></div>
+  </div>
+
+  <div class="relative w-full max-w-md">
+    <!-- Logo above card -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-white/10 backdrop-blur rounded-2xl mb-4 border border-white/20">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-white">CivicVoice</h1>
+      <p class="text-blue-200 text-sm mt-1">Civic Complaint Management System</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <!-- Tabs -->
+      <div class="p-2 bg-slate-50 border-b border-slate-100">
+        <div class="flex bg-white rounded-2xl p-1 shadow-sm border border-slate-100">
+          <button id="tab-login" onclick="switchTab('login')"
+            class="flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all bg-blue-600 text-white shadow-sm">
+            Sign In
+          </button>
+          <button id="tab-register" onclick="switchTab('register')"
+            class="flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-500 hover:text-slate-700">
+            Register
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="p-8 space-y-5" onsubmit="handleLogin(event)">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Email Address</label>
+          <div class="relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            <input type="email" required placeholder="you@example.com"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide">Password</label>
+            <a href="#" class="text-xs text-blue-600 hover:underline font-medium">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <input type="password" required placeholder="••••••••"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[.98] text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+          Sign In
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+        <p class="text-center text-xs text-slate-400 pt-1">
+          Admin demo: <span class="font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">admin@civic.gov</span>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="p-8 space-y-4 hidden" onsubmit="handleRegister(event)">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">First Name</label>
+            <input type="text" required placeholder="John"
+              class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Last Name</label>
+            <input type="text" required placeholder="Doe"
+              class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Email Address</label>
+          <div class="relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            <input type="email" required placeholder="you@example.com"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Phone (optional)</label>
+          <input type="tel" placeholder="+1 (555) 000-0000"
+            class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Password</label>
+          <div class="relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <input type="password" required placeholder="Min. 8 characters"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Confirm Password</label>
+          <input type="password" required placeholder="Repeat password"
+            class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-blue-500 transition-all" />
+        </div>
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[.98] text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-lg shadow-blue-200">
+          Create Account
+        </button>
+      </form>
+
+      <div class="px-8 py-4 bg-slate-50 border-t border-slate-100 text-center text-xs text-slate-400">
+        By continuing you agree to our <a href="#" class="text-blue-600 hover:underline">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-register').classList.toggle('hidden', isLogin);
+      const active   = ['bg-blue-600','text-white','shadow-sm'];
+      const inactive = ['text-slate-500'];
+      const loginBtn = document.getElementById('tab-login');
+      const regBtn   = document.getElementById('tab-register');
+      if (isLogin) {
+        loginBtn.classList.add(...active);    loginBtn.classList.remove(...inactive);
+        regBtn.classList.remove(...active);   regBtn.classList.add(...inactive);
+      } else {
+        regBtn.classList.add(...active);      regBtn.classList.remove(...inactive);
+        loginBtn.classList.remove(...active); loginBtn.classList.add(...inactive);
+      }
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = e.target.querySelector('[type=email]').value;
+      window.location.href = email.includes('admin') ? 'admin.html' : 'dashboard.html';
+    }
+    function handleRegister(e) { e.preventDefault(); window.location.href = 'dashboard.html'; }
+  </script>
+</body>
+</html>

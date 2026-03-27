@@ -1,0 +1,33 @@
+/* Custom styles that Tailwind can't handle inline */
+
+* { box-sizing: border-box; }
+
+.drag-over {
+  border-color: #2563eb !important;
+  background-color: #eff6ff !important;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.toast { animation: slideUp 0.18s ease; }
+
+.modal-open { overflow: hidden; }
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+#map { z-index: 1; }
+.leaflet-control-attribution { font-size: 10px; }

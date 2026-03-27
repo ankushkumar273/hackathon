@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — Submit Complaint</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    #map { z-index: 1; }
+    .leaflet-control-attribution { font-size: 10px; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen pb-20 md:pb-0">
+
+  <!-- Navbar -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-[60px] flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 text-blue-600 font-bold text-lg">🏛️ CivicVoice</a>
+      <div class="hidden md:flex items-center gap-1">
+        <a href="dashboard.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-100">My Complaints</a>
+        <a href="submit.html"    class="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-600">Submit</a>
+        <a href="index.html"     class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-100">Logout</a>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">JD</div>
+    </div>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 py-6">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-slate-800">Submit a Complaint</h1>
+      <p class="text-slate-500 text-sm mt-0.5">We'll review and respond within 3–5 business days.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <form id="complaintForm" onsubmit="handleSubmit(event)" class="space-y-5">
+
+        <!-- Title -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Complaint Title *</label>
+          <input type="text" id="titleInput" required placeholder="Brief description of the issue"
+            class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500" />
+        </div>
+
+        <!-- Category + Priority -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Category *</label>
+            <select required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-white">
+              <option value="">Select category</option>
+              <option>Roads &amp; Potholes</option>
+              <option>Street Lighting</option>
+              <option>Garbage &amp; Sanitation</option>
+              <option>Water &amp; Sewage</option>
+              <option>Parks &amp; Recreation</option>
+              <option>Noise Pollution</option>
+              <option>Illegal Dumping</option>
+              <option>Public Safety</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Priority</label>
+            <select class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-white">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Description *</label>
+          <textarea id="descriptionInput" required rows="4" placeholder="Describe the issue in detail..."
+            class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 resize-y"></textarea>
+        </div>
+
+        <!-- Location -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">
+            Location *
+            <span class="text-slate-400 font-normal ml-1">— click the map or use GPS</span>
+          </label>
+
+          <!-- Map container -->
+          <div id="map" class="w-full h-64 rounded-2xl border border-slate-200 mb-3 cursor-crosshair"></div>
+
+          <!-- Coordinate pills -->
+          <div class="flex gap-2 mb-3">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 flex-1">
+              <span class="text-slate-400">LAT</span>
+              <span id="latDisplay" class="font-mono font-semibold text-slate-700">—</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 flex-1">
+              <span class="text-slate-400">LNG</span>
+              <span id="lngDisplay" class="font-mono font-semibold text-slate-700">—</span>
+            </div>
+            <!-- Hidden inputs carry the values into the form -->
+            <input type="hidden" id="latInput" />
+            <input type="hidden" id="lngInput" />
+          </div>
+
+          <!-- Address input (auto-filled by reverse geocode, editable) -->
+          <input type="text" id="locationInput" required
+            placeholder="Click the map to auto-fill address, or type manually"
+            class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500" />
+
+          <!-- GPS button + status -->
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" id="gpsBtn" onclick="detectLocation(event)"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 border border-blue-300 hover:bg-blue-50 px-4 py-2 rounded-xl transition-colors">
+              📍 Use My GPS Location
+            </button>
+            <div id="locationStatus" class="hidden items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-xs px-3 py-2 rounded-xl">
+              ✅ <span id="locationText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">City</label>
+            <input type="text" id="cityInput" placeholder="City"
+              class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">ZIP / Postal Code</label>
+            <input type="text" id="zipInput" placeholder="ZIP code"
+              class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Attach Photos (optional)</label>
+          <div id="uploadArea" onclick="document.getElementById('fileInput').click()"
+            class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
+            <div class="text-4xl mb-2">📷</div>
+            <p class="text-sm text-slate-500"><span class="font-semibold text-blue-600">Click to upload</span> or drag and drop</p>
+            <p class="text-xs text-slate-400 mt-1">PNG, JPG, HEIC up to 10MB each</p>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden" onchange="handleFiles(this.files)" />
+          <div id="previewGrid" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+
+        <!-- Contact preference -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Contact Preference</label>
+          <select class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-white">
+            <option>Email me updates</option>
+            <option>SMS updates</option>
+            <option>No updates needed</option>
+          </select>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-colors">
+            Submit Complaint
+          </button>
+          <a href="dashboard.html"
+            class="border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium px-6 py-2.5 rounded-xl text-sm transition-colors">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40">
+    <div class="flex justify-around py-2">
+      <a href="dashboard.html" class="flex flex-col items-center gap-0.5 text-slate-400 text-xs font-medium px-4 py-1">
+        <span class="text-xl">📋</span> Complaints
+      </a>
+      <a href="submit.html" class="flex flex-col items-center gap-0.5 text-blue-600 text-xs font-medium px-4 py-1">
+        <span class="text-xl">➕</span> Submit
+      </a>
+      <a href="index.html" class="flex flex-col items-center gap-0.5 text-slate-400 text-xs font-medium px-4 py-1">
+        <span class="text-xl">🚪</span> Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 text-center">
+      <div class="text-5xl mb-4">🎉</div>
+      <h2 class="text-xl font-bold text-slate-800 mb-2">Complaint Submitted!</h2>
+      <p class="text-slate-500 text-sm mb-6">Your complaint has been received.<br>Reference ID: <span id="modalRefId" class="font-bold text-slate-700">—</span></p>
+      <a href="dashboard.html" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">
+        View My Complaints
+      </a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // ── Leaflet map setup ─────────────────────────────────────────
+    const DEFAULT_LAT = 40.7128, DEFAULT_LNG = -74.0060; // New York fallback
+
+    const map = L.map('map').setView([DEFAULT_LAT, DEFAULT_LNG], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Custom blue marker
+    const markerIcon = L.icon({
+      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+      iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
+    });
+
+    let marker = null;
+
+    // Place / move marker and reverse-geocode on every map click
+    map.on('click', (e) => placeMarker(e.latlng.lat, e.latlng.lng));
+
+    function placeMarker(lat, lng) {
+      if (marker) {
+        marker.setLatLng([lat, lng]);
+      } else {
+        marker = L.marker([lat, lng], { icon: markerIcon, draggable: true }).addTo(map);
+        // Allow dragging the marker to fine-tune position
+        marker.on('dragend', () => {
+          const pos = marker.getLatLng();
+          updateCoords(pos.lat, pos.lng);
+          reverseGeocode(pos.lat, pos.lng);
+        });
+      }
+      map.panTo([lat, lng]);
+      updateCoords(lat, lng);
+      reverseGeocode(lat, lng);
+    }
+
+    function updateCoords(lat, lng) {
+      document.getElementById('latDisplay').textContent = lat.toFixed(6);
+      document.getElementById('lngDisplay').textContent = lng.toFixed(6);
+      document.getElementById('latInput').value = lat;
+      document.getElementById('lngInput').value = lng;
+    }
+
+    // Nominatim reverse geocode → fill address + city + zip
+    async function reverseGeocode(lat, lng) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`;
+        const res  = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+        const data = await res.json();
+
+        if (data && data.display_name) {
+          document.getElementById('locationInput').value = data.display_name;
+
+          const addr = data.address || {};
+          if (addr.city || addr.town || addr.village) {
+            document.getElementById('cityInput').value = addr.city || addr.town || addr.village;
+          }
+          if (addr.postcode) {
+            document.getElementById('zipInput').value = addr.postcode;
+          }
+
+          showLocationStatus(`📍 ${data.display_name.split(',').slice(0, 3).join(',')}`);
+        }
+      } catch (_) {
+        // Geocoding is best-effort — don't block the user
+      }
+    }
+
+    function showLocationStatus(msg) {
+      const el = document.getElementById('locationStatus');
+      document.getElementById('locationText').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    // ── GPS detection ─────────────────────────────────────────────
+    function detectLocation(e) {
+      const btn = e.currentTarget;
+      if (!navigator.geolocation) {
+        toast('Geolocation is not supported by your browser.', 'error');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '⏳ Detecting…';
+
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const { latitude: lat, longitude: lng } = coords;
+          map.setView([lat, lng], 16);
+          placeMarker(lat, lng);
+          btn.disabled = false;
+          btn.textContent = '📍 Use My GPS Location';
+        },
+        (err) => {
+          toast('Could not get location: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.textContent = '📍 Use My GPS Location';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // ── Image drag & drop ─────────────────────────────────────────
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover',  e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('drag-over');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+      const grid = document.getElementById('previewGrid');
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          const wrap = document.createElement('div');
+          wrap.className = 'relative w-20 h-20';
+          wrap.innerHTML = `
+            <img src="${e.target.result}" class="w-20 h-20 object-cover rounded-xl border border-slate-200" />
+            <button onclick="this.parentNode.remove()"
+              class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center hover:bg-red-600">✕</button>`;
+          grid.appendChild(wrap);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ── Form submit ───────────────────────────────────────────────
+    async function handleSubmit(e) {
+      e.preventDefault();
+
+      const lat = document.getElementById('latInput').value;
+      const lng = document.getElementById('lngInput').value;
+
+      // Require a map pin before submitting
+      if (!lat || !lng) {
+        toast('Please click the map to select a location.', 'error');
+        document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('[type=submit]');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+
+      try {
+        const body = {
+          title:       document.getElementById('titleInput').value.trim(),
+          description: document.getElementById('descriptionInput').value.trim(),
+          location:    document.getElementById('locationInput').value.trim(),
+          latitude:    parseFloat(lat),
+          longitude:   parseFloat(lng),
+        };
+
+        const res = await fetch('http://localhost:5000/api/complaints', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `Server error: ${res.status}`);
+        }
+
+        const data = await res.json();
+        document.getElementById('modalRefId').textContent = data.id || 'CMP-NEW';
+        document.getElementById('successModal').classList.remove('hidden');
+
+        // Reset form state
+        e.target.reset();
+        document.getElementById('previewGrid').innerHTML = '';
+        document.getElementById('locationStatus').classList.add('hidden');
+        document.getElementById('latDisplay').textContent = '—';
+        document.getElementById('lngDisplay').textContent = '—';
+        document.getElementById('latInput').value = '';
+        document.getElementById('lngInput').value = '';
+        if (marker) { marker.remove(); marker = null; }
+
+      } catch (err) {
+        toast(err.message || 'Submission failed. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  </script>
+</body>
+</html>

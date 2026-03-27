@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — Submit Complaint</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-brand"><span>🏛️</span> CivicVoice</a>
+    <div class="nav-links">
+      <a href="dashboard.html">My Complaints</a>
+      <a href="submit.html" class="active">Submit</a>
+      <a href="index.html">Logout</a>
+    </div>
+    <div class="nav-avatar">JD</div>
+  </nav>
+
+  <div class="container" style="max-width:720px;">
+    <div class="page-header">
+      <h1>Submit a Complaint</h1>
+      <p>Fill in the details below. We'll review and respond within 3–5 business days.</p>
+    </div>
+
+    <div class="card">
+      <form onsubmit="handleSubmit(event)">
+
+        <!-- Basic Info -->
+        <div class="form-group">
+          <label class="form-label">Complaint Title *</label>
+          <input type="text" class="form-control" placeholder="Brief description of the issue" required />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-control" required>
+              <option value="">Select category</option>
+              <option>Roads & Potholes</option>
+              <option>Street Lighting</option>
+              <option>Garbage & Sanitation</option>
+              <option>Water & Sewage</option>
+              <option>Parks & Recreation</option>
+              <option>Noise Pollution</option>
+              <option>Illegal Dumping</option>
+              <option>Public Safety</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-control">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" placeholder="Describe the issue in detail — when it started, how it affects you, any relevant context..." required></textarea>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group">
+          <label class="form-label">Street Address / Location *</label>
+          <input type="text" class="form-control" id="locationInput" placeholder="e.g. 123 Main Street, Downtown" required />
+        </div>
+
+        <div class="form-group">
+          <button type="button" class="btn btn-outline btn-sm" onclick="detectLocation()">
+            📍 Use My Current Location
+          </button>
+          <div id="locationStatus" style="margin-top:0.5rem; display:none;" class="location-box">
+            <span>✅</span> <span id="locationText">Location detected</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" class="form-control" placeholder="City" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ZIP / Postal Code</label>
+            <input type="text" class="form-control" placeholder="ZIP code" />
+          </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label class="form-label">Attach Photos (optional)</label>
+          <div class="upload-area" onclick="document.getElementById('fileInput').click()" id="uploadArea">
+            <div class="upload-icon">📷</div>
+            <p><strong>Click to upload</strong> or drag and drop</p>
+            <p style="margin-top:0.25rem;">PNG, JPG, HEIC up to 10MB each</p>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+          <div id="previewGrid" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem;"></div>
+        </div>
+
+        <!-- Contact -->
+        <div class="form-group">
+          <label class="form-label">Contact Preference</label>
+          <select class="form-control">
+            <option>Email me updates</option>
+            <option>SMS updates</option>
+            <option>No updates needed</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary">Submit Complaint</button>
+          <a href="dashboard.html" class="btn btn-outline">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-items">
+      <a href="dashboard.html" class="mobile-nav-item">
+        <span class="icon">📋</span> Complaints
+      </a>
+      <a href="submit.html" class="mobile-nav-item active">
+        <span class="icon">➕</span> Submit
+      </a>
+      <a href="index.html" class="mobile-nav-item">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- Success Modal -->
+  <div id="successModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; display:none; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#fff; border-radius:16px; padding:2rem; max-width:380px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+      <div style="font-size:3rem; margin-bottom:1rem;">🎉</div>
+      <h2 style="font-size:1.2rem; margin-bottom:0.5rem;">Complaint Submitted!</h2>
+      <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Your complaint has been received. Reference ID: <strong>CMP-009</strong></p>
+      <a href="dashboard.html" class="btn btn-primary" style="width:100%; justify-content:center;">View My Complaints</a>
+    </div>
+  </div>
+
+  <script>
+    // Drag & drop
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = 'var(--primary)'; });
+    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = ''; });
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.style.borderColor = '';
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+      const grid = document.getElementById('previewGrid');
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'position:relative; width:80px; height:80px;';
+          wrap.innerHTML = `
+            <img src="${e.target.result}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />
+            <button onclick="this.parentNode.remove()" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">✕</button>`;
+          grid.appendChild(wrap);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function detectLocation() {
+      const btn = event.target;
+      btn.textContent = '⏳ Detecting...';
+      btn.disabled = true;
+      setTimeout(() => {
+        document.getElementById('locationInput').value = '45 Oak Avenue, Downtown District';
+        const status = document.getElementById('locationStatus');
+        status.style.display = 'flex';
+        document.getElementById('locationText').textContent = 'Location detected: 45 Oak Avenue, Downtown District';
+        btn.textContent = '📍 Use My Current Location';
+        btn.disabled = false;
+      }, 1200);
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const modal = document.getElementById('successModal');
+      modal.style.display = 'flex';
+    }
+  </script>
+</body>
+</html>

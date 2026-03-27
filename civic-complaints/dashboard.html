@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — My Complaints</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav>
+    <a href="index.html" class="nav-brand"><span>🏛️</span> CivicVoice</a>
+    <div class="nav-links">
+      <a href="dashboard.html" class="active">My Complaints</a>
+      <a href="submit.html">Submit</a>
+      <a href="index.html">Logout</a>
+    </div>
+    <div class="nav-avatar">JD</div>
+  </nav>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+      <div>
+        <h1>My Complaints</h1>
+        <p>Track and manage your submitted complaints</p>
+      </div>
+      <a href="submit.html" class="btn btn-primary">＋ New Complaint</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">8</div>
+        <div class="stat-label">Total Submitted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-value">2</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <!-- Filter + Search -->
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search complaints..." oninput="filterComplaints(this.value)" />
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-chip" onclick="setFilter('pending', this)">Pending</button>
+      <button class="filter-chip" onclick="setFilter('review', this)">Under Review</button>
+      <button class="filter-chip" onclick="setFilter('progress', this)">In Progress</button>
+      <button class="filter-chip" onclick="setFilter('resolved', this)">Resolved</button>
+    </div>
+
+    <!-- Complaint List -->
+    <div class="complaint-list" id="complaintList"></div>
+  </div>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-items">
+      <a href="dashboard.html" class="mobile-nav-item active">
+        <span class="icon">📋</span> Complaints
+      </a>
+      <a href="submit.html" class="mobile-nav-item">
+        <span class="icon">➕</span> Submit
+      </a>
+      <a href="index.html" class="mobile-nav-item">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const complaints = [
+      { id: 'CMP-001', title: 'Pothole on Main Street', category: 'Roads', location: '123 Main St', date: 'Mar 20, 2026', status: 'progress', desc: 'Large pothole causing vehicle damage near the intersection.' },
+      { id: 'CMP-002', title: 'Broken Street Light', category: 'Utilities', location: '45 Oak Ave', date: 'Mar 18, 2026', status: 'resolved', desc: 'Street light has been out for 2 weeks creating safety hazard.' },
+      { id: 'CMP-003', title: 'Garbage Not Collected', category: 'Sanitation', location: 'Elm Street Block 4', date: 'Mar 15, 2026', status: 'pending', desc: 'Garbage collection missed for the third consecutive week.' },
+      { id: 'CMP-004', title: 'Illegal Dumping in Park', category: 'Environment', location: 'Riverside Park', date: 'Mar 12, 2026', status: 'review', desc: 'Construction waste dumped illegally near the park entrance.' },
+      { id: 'CMP-005', title: 'Water Pipe Leakage', category: 'Utilities', location: '78 Pine Road', date: 'Mar 10, 2026', status: 'resolved', desc: 'Water leaking from underground pipe, causing road damage.' },
+      { id: 'CMP-006', title: 'Overgrown Trees Blocking Signs', category: 'Parks', location: 'Cedar Blvd', date: 'Mar 8, 2026', status: 'pending', desc: 'Tree branches blocking traffic signs and street lights.' },
+      { id: 'CMP-007', title: 'Noise Complaint — Construction', category: 'Noise', location: '200 West Ave', date: 'Mar 5, 2026', status: 'pending', desc: 'Construction work happening past permitted hours.' },
+      { id: 'CMP-008', title: 'Damaged Sidewalk', category: 'Roads', location: '55 Maple Dr', date: 'Mar 1, 2026', status: 'resolved', desc: 'Cracked sidewalk posing trip hazard for pedestrians.' },
+    ];
+
+    const statusMap = {
+      pending:  { label: 'Pending',     cls: 'badge-pending'  },
+      review:   { label: 'Under Review',cls: 'badge-review'   },
+      progress: { label: 'In Progress', cls: 'badge-progress' },
+      resolved: { label: 'Resolved',    cls: 'badge-resolved' },
+      rejected: { label: 'Rejected',    cls: 'badge-rejected' },
+    };
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    function renderComplaints() {
+      const list = document.getElementById('complaintList');
+      const filtered = complaints.filter(c => {
+        const matchFilter = currentFilter === 'all' || c.status === currentFilter;
+        const matchSearch = c.title.toLowerCase().includes(currentSearch) ||
+                            c.category.toLowerCase().includes(currentSearch) ||
+                            c.location.toLowerCase().includes(currentSearch);
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No complaints found.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const s = statusMap[c.status];
+        return `
+          <div class="complaint-card">
+            <div class="complaint-card-top">
+              <div>
+                <div class="complaint-card-title">${c.title}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">${c.desc}</div>
+              </div>
+              <span class="badge ${s.cls}">${s.label}</span>
+            </div>
+            <div class="complaint-card-meta">
+              <span>🏷️ ${c.category}</span>
+              <span>📍 ${c.location}</span>
+              <span>📅 ${c.date}</span>
+              <span style="color:var(--text-muted);">#${c.id}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderComplaints();
+    }
+
+    function filterComplaints(val) {
+      currentSearch = val.toLowerCase();
+      renderComplaints();
+    }
+
+    renderComplaints();
+  </script>
+</body>
+</html>

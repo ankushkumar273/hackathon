@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicVoice — Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-100 min-h-screen">
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-slate-900 text-white flex-shrink-0">
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-700/50">
+      <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="font-bold text-sm">CivicVoice</p>
+        <span class="text-xs bg-amber-400 text-amber-900 font-bold px-2 py-0.5 rounded-full">ADMIN</span>
+      </div>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <a href="admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/20 text-blue-400 font-medium text-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium text-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        Users
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium text-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Reports
+      </a>
+    </nav>
+    <div class="px-3 py-4 border-t border-slate-700/50">
+      <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 cursor-pointer transition-colors">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold flex-shrink-0">AD</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-white truncate">Admin User</p>
+          <p class="text-xs text-slate-400 truncate">admin@civic.gov</p>
+        </div>
+      </div>
+      <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white text-sm transition-colors mt-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <header class="bg-white border-b border-slate-200 px-4 lg:px-8 h-16 flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="document.getElementById('sidebar').classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl hover:bg-slate-100">
+          <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="font-bold text-slate-800 text-lg leading-tight">Admin Dashboard</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Manage all civic complaints</p>
+        </div>
+      </div>
+      <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-xl">ADMIN</span>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 lg:p-8">
+      <!-- Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="statsGrid"></div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+            <input id="searchInput" type="text" placeholder="Search complaints, users, locations…"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-slate-50 focus:bg-white transition-all"
+              oninput="applyFilters()" />
+          </div>
+          <select id="statusFilter" onchange="applyFilters()"
+            class="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-white text-slate-600 font-medium">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="review">Under Review</option>
+            <option value="progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select id="categoryFilter" onchange="applyFilters()"
+            class="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-white text-slate-600 font-medium">
+            <option value="">All Categories</option>
+            <option>Roads</option><option>Utilities</option><option>Sanitation</option>
+            <option>Environment</option><option>Parks</option><option>Noise</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">ID</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Complaint</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Category</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Submitted By</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Date</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+      <div>
+        <h2 id="modalTitle" class="font-bold text-slate-800 text-base"></h2>
+        <p id="modalId" class="text-xs text-slate-400 mt-0.5 font-mono"></p>
+      </div>
+      <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="px-6 py-5 space-y-5">
+      <div class="bg-slate-50 rounded-2xl p-4">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Description</p>
+        <p id="modalDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Category</p><p id="modalCat" class="text-sm font-medium text-slate-700"></p></div>
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Priority</p><p id="modalPriority" class="text-sm font-medium text-slate-700"></p></div>
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Location</p><p id="modalLoc" class="text-sm font-medium text-slate-700"></p></div>
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Submitted By</p><p id="modalUser" class="text-sm font-medium text-slate-700"></p></div>
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Date</p><p id="modalDate" class="text-sm font-medium text-slate-700"></p></div>
+        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Status</p><div id="modalStatus"></div></div>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2.5">Update Status</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="updateStatus('review')"   class="px-3 py-2 text-xs font-semibold rounded-xl border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors">Under Review</button>
+          <button onclick="updateStatus('progress')" class="px-3 py-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-700 text-white transition-colors">In Progress</button>
+          <button onclick="updateStatus('resolved')" class="px-3 py-2 text-xs font-semibold rounded-xl bg-green-600 hover:bg-green-700 text-white transition-colors">Mark Resolved</button>
+          <button onclick="updateStatus('rejected')" class="px-3 py-2 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white transition-colors">Reject</button>
+        </div>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Admin Note</p>
+        <textarea id="adminNote" rows="3" placeholder="Add an internal note or response to the citizen…"
+          class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:border-blue-500 bg-slate-50 focus:bg-white resize-y transition-all"></textarea>
+        <button onclick="saveNote()" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+          Save Note
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  let activeId = null;
+
+  const STAT_DEFS = [
+    { key:'total',    label:'Total',       bg:'bg-blue-50',   ic:'text-blue-600'   },
+    { key:'pending',  label:'Pending',     bg:'bg-amber-50',  ic:'text-amber-600'  },
+    { key:'progress', label:'In Progress', bg:'bg-violet-50', ic:'text-violet-600' },
+    { key:'resolved', label:'Resolved',    bg:'bg-green-50',  ic:'text-green-600'  },
+  ];
+
+  function renderStats() {
+    const c = { total: COMPLAINTS.length, pending: 0, progress: 0, resolved: 0 };
+    COMPLAINTS.forEach(x => { if(c[x.status]!==undefined) c[x.status]++; });
+    document.getElementById('statsGrid').innerHTML = STAT_DEFS.map(d => `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
+        <div class="w-12 h-12 ${d.bg} rounded-2xl flex items-center justify-center ${d.ic} flex-shrink-0 text-2xl">
+          ${{ total:'📋', pending:'⏳', progress:'🔧', resolved:'✅' }[d.key]}
+        </div>
+        <div>
+          <p class="text-2xl font-bold text-slate-800">${c[d.key]}</p>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">${d.label}</p>
+        </div>
+      </div>`).join('');
+  }
+
+  function applyFilters() {
+    const search   = document.getElementById('searchInput').value.toLowerCase();
+    const status   = document.getElementById('statusFilter').value;
+    const category = document.getElementById('categoryFilter').value;
+    const filtered = COMPLAINTS.filter(c => {
+      const ms  = !search   || c.title.toLowerCase().includes(search) || c.location.toLowerCase().includes(search) || c.user.toLowerCase().includes(search);
+      const mst = !status   || c.status === status;
+      const mc  = !category || c.category === category;
+      return ms && mst && mc;
+    });
+    renderTable(filtered);
+  }
+
+  function renderTable(data) {
+    const body = document.getElementById('tableBody');
+    if (!data.length) {
+      body.innerHTML = `<tr><td colspan="7" class="text-center py-16 text-slate-400 text-sm">No complaints found.</td></tr>`;
+      return;
+    }
+    body.innerHTML = data.map(c => `
+      <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 transition-colors">
+        <td class="px-5 py-4 text-xs text-slate-400 font-mono font-semibold">${c.id}</td>
+        <td class="px-5 py-4 max-w-[200px]">
+          <p class="font-semibold text-slate-800 text-sm truncate">${c.title}</p>
+          <p class="text-xs text-slate-400 truncate mt-0.5">${c.desc.substring(0,50)}…</p>
+        </td>
+        <td class="px-5 py-4 hidden sm:table-cell">
+          <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${c.category}</span>
+        </td>
+        <td class="px-5 py-4 text-sm text-slate-600 hidden md:table-cell">${c.user}</td>
+        <td class="px-5 py-4 text-xs text-slate-500 hidden lg:table-cell whitespace-nowrap">${c.date}</td>
+        <td class="px-5 py-4">${badge(c.status)}</td>
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-1.5">
+            <button onclick="openModal('${c.id}')"
+              class="px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 hover:border-slate-300 transition-colors">
+              View
+            </button>
+            <button onclick="quickUpdate('${c.id}','resolved')"
+              class="w-7 h-7 flex items-center justify-center bg-green-100 hover:bg-green-600 text-green-600 hover:text-white rounded-lg transition-colors text-xs font-bold">✓</button>
+            <button onclick="quickUpdate('${c.id}','rejected')"
+              class="w-7 h-7 flex items-center justify-center bg-red-100 hover:bg-red-600 text-red-600 hover:text-white rounded-lg transition-colors text-xs font-bold">✕</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openModal(id) {
+    const c = COMPLAINTS.find(x => x.id === id);
+    if (!c) return;
+    activeId = id;
+    document.getElementById('modalTitle').textContent    = c.title;
+    document.getElementById('modalId').textContent       = '#' + c.id;
+    document.getElementById('modalDesc').textContent     = c.desc;
+    document.getElementById('modalCat').textContent      = c.category;
+    document.getElementById('modalPriority').textContent = c.priority;
+    document.getElementById('modalLoc').textContent      = c.location;
+    document.getElementById('modalUser').textContent     = c.user;
+    document.getElementById('modalDate').textContent     = c.date;
+    document.getElementById('modalStatus').innerHTML     = badge(c.status);
+    document.getElementById('adminNote').value           = '';
+    document.getElementById('detailModal').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    activeId = null;
+  }
+
+  function updateStatus(s) {
+    if (!activeId) return;
+    const c = COMPLAINTS.find(x => x.id === activeId);
+    if (!c) return;
+    c.status = s;
+    document.getElementById('modalStatus').innerHTML = badge(s);
+    renderStats(); applyFilters();
+    toast(`Status updated to "${STATUS[s].label}"`);
+  }
+
+  function quickUpdate(id, s) {
+    const c = COMPLAINTS.find(x => x.id === id);
+    if (!c) return;
+    c.status = s; renderStats(); applyFilters();
+    toast(`${id} marked as ${STATUS[s].label}`);
+  }
+
+  function saveNote() {
+    if (!document.getElementById('adminNote').value.trim()) return;
+    toast('Note saved successfully');
+  }
+
+  document.getElementById('detailModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+  renderStats(); applyFilters();
+</script>
+</body>
+</html>
